@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffe8ef">
+<title>고구마호박 캡슐머신</title>
+<style>
+:root{--pink:#ef9db5;--deep:#b95f78;--pale:#fff4f5;--cream:#fffaf0;--line:#efc6c9;--text:#80515c;--muted:#b98991;--green:#a9bd72;--gold:#e9bd69}
+*{box-sizing:border-box}body{margin:0;color:var(--text);font-family:"Arial Rounded MT Bold","Malgun Gothic",system-ui,sans-serif;background-color:#fff4f4;background-image:linear-gradient(90deg,#f9dfe3 1px,transparent 1px),linear-gradient(#f9dfe3 1px,transparent 1px);background-size:24px 24px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.page{max-width:1120px;margin:auto;padding:18px 18px 32px}
+.top-deco,.bottom-deco{height:82px;border:5px solid #f5c5cf;border-radius:20px;background:linear-gradient(180deg,#fff9f7,#ffe7eb);display:flex;align-items:center;justify-content:space-around;overflow:hidden;box-shadow:0 5px 0 #eab5c1}
+.top-deco span,.bottom-deco span{font-size:clamp(25px,5vw,45px);filter:drop-shadow(0 3px 0 #fff)}
+.lace{height:22px;margin:0 10px 15px;border-bottom:5px dotted #e9aeba;border-radius:0 0 50% 50%}
+h1{text-align:center;margin:4px 0 5px;color:#a85c70;font-size:clamp(23px,4vw,34px);text-shadow:0 2px white}
+.subtitle{text-align:center;color:#bd8491;font-size:13px;margin:0 0 20px}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(330px,.9fr);gap:20px;align-items:start}
+.machine-card,.side-card{background:#fffaf5eF;border:3px solid #efc6c9;border-radius:25px;box-shadow:0 7px 0 #e8b9c2,0 12px 28px #c77c8a22;padding:14px}
+.machine-card{position:relative;overflow:hidden}
+.machine-card:before{content:"✿　♡　✿　♡　✿";display:block;text-align:center;color:#e8a8b7;letter-spacing:7px;font-size:15px;margin:1px 0 8px}
+.machine-art{width:100%;max-width:600px;display:block;margin:auto;transition:transform .35s;filter:drop-shadow(0 4px 4px #b87c8422)}
+.machine-art.shake{animation:shake .17s ease-in-out 7}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.1deg) translateX(-3px)}75%{transform:rotate(1.1deg) translateX(3px)}}
+.machine-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0 4px}
+.btn{border:2px solid #e99eaf;background:linear-gradient(#ffccd6,#f3a6b8);color:#fff;border-radius:999px;padding:13px 22px;font-weight:900;box-shadow:0 4px 0 #d78196;text-shadow:0 1px #d78296;transition:.12s}
+.btn:hover{filter:brightness(1.03);transform:translateY(-1px)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d78196}.btn:disabled{opacity:.5;cursor:wait}
+.btn.secondary{background:linear-gradient(#fff9f2,#ffe9e9);color:#ae7180;text-shadow:none;border-color:#efc6c9;box-shadow:0 4px 0 #e6bdc1}
+.side-card{padding:17px}
+.brand-sign{background:#fff2ee;border:3px solid #edc1c6;border-radius:20px;text-align:center;padding:12px;margin-bottom:12px;font-size:23px;font-weight:1000;color:#ad6274}
+.brand-sign small{display:block;font-size:11px;letter-spacing:2px;color:#c48d96;margin-top:3px}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0 14px}
+.menu button{background:#fff9f4;border:2px solid #efc8c9;border-radius:13px;color:#b47882;padding:10px 3px;font-size:12px;font-weight:800}
+.menu button.active{background:#f4b5c2;color:white;border-color:#e89bac}
+.panel{background:#fffdf9;border:2px dashed #efc6c9;border-radius:18px;padding:14px;margin-top:12px}
+.panel-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px;font-size:16px;color:#a85c70}
+.pill{font-size:10px;background:#ffe8ed;color:#b96f81;border-radius:99px;padding:5px 8px;white-space:nowrap}
+.prob-row{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed #f1d9d9;font-size:13px}.prob-row:last-child{border:0}
+.grade{font-weight:1000;text-align:center;border-radius:99px;padding:4px 0;color:white}.SSR{background:#e6ad48}.SR{background:#b58bd3}.R{background:#df8f9c}.N{background:#9ebc76}
+.result{display:none;text-align:center;background:#fff2f3;border:2px dashed #e9b5c0;border-radius:16px;padding:13px;margin:12px 0}
+.result.show{display:block}.result .prize-visual{font-size:56px}.result img{width:90px;height:90px;object-fit:contain;border-radius:14px}.result h3{margin:5px 0;color:#a85c70}
+.collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.prize{background:#fff8f5;border:1px solid #f0d4d4;border-radius:13px;padding:9px;display:flex;gap:8px;align-items:center;min-width:0}
+.prize-visual{width:43px;height:43px;border-radius:12px;background:#ffedf0;display:grid;place-items:center;font-size:25px;flex-shrink:0;overflow:hidden}
+.prize-visual img{width:100%;height:100%;object-fit:cover}.prize-info{min-width:0;flex:1}.prize-info b{display:block;font-size:12px;overflow-wrap:anywhere}.prize-info small{color:#b68b92;font-size:10px}
+.history-list{display:grid;gap:7px;max-height:330px;overflow:auto}.history-item{display:flex;align-items:center;gap:8px;background:#fff8f5;border-radius:12px;padding:8px;font-size:12px}.history-item small{display:block;color:#b68b92;font-size:10px}
+.settings-form{display:grid;gap:9px}.field{display:grid;gap:4px;font-size:12px;font-weight:800;color:#a86b78}.field input,.field select{width:100%;border:1.5px solid #e9c6c9;border-radius:10px;background:#fff;padding:10px;color:#80515c;outline:none}.field input:focus,.field select:focus{border-color:#e69aab;box-shadow:0 0 0 3px #fbe1e7}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.add-btn{border:0;background:#a7bd7c;color:white;border-radius:11px;padding:11px;font-weight:900;box-shadow:0 3px 0 #819d56}
+.manage-list{display:grid;gap:7px;margin-top:12px}.manage-item{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #f0d6d8;border-radius:12px;background:#fff9f6}.manage-item .info{flex:1;min-width:0;font-size:12px}.manage-item small{display:block;color:#b68b92}.mini-btn{border:1px solid #e9c3c8;background:#fff;color:#ad7180;border-radius:8px;padding:6px 8px;font-size:11px}
+.empty{color:#bd9299;text-align:center;padding:22px 8px;font-size:12px;line-height:1.7}
+.hidden{display:none!important}.foot{text-align:center;color:#c28e98;font-size:11px;margin:18px 0 4px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#a85c70;color:#fff;padding:11px 18px;border-radius:99px;box-shadow:0 5px 18px #86515a44;transition:.25s;z-index:9;font-size:13px}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.machine-art{max-width:500px}.menu{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:430px){.page{padding:10px}.top-deco,.bottom-deco{height:60px}.machine-card,.side-card{padding:10px}.menu button{font-size:10px;padding:9px 1px}.brand-sign{font-size:20px}.form-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><div class="page">
+<div class="top-deco"><span>🍠</span><span>🎃</span><span>🍠</span><span>🎃</span></div><div class="lace"></div>
+<h1>고구마호박 캡슐머신</h1><p class="subtitle">오늘은 어떤 귀여운 행운이 나올까요? ♡</p>
+<main class="layout">
+<section class="machine-card">
+<img class="machine-art" id="machineArt" src="machine.png" alt="고구마와 호박 캐릭터가 장식된 핑크색 캡슐머신 일러스트">
+<div class="machine-actions"><button class="btn" id="oneBtn" onclick="draw(1)">♡ 1회 뽑기 ♡</button><button class="btn secondary" id="tenBtn" onclick="draw(10)">10회 연속 뽑기</button></div>
+<div class="result" id="result"></div>
+</section>
+<aside class="side-card">
+<div class="brand-sign">🍠 고구마호박 캡슐머신 🎃<small>GOGUMA & PUMPKIN CAPSULE SHOP</small></div>
+<nav class="menu">
+<button class="active" data-view="draw" onclick="showView('draw')">🎀<br>뽑기</button>
+<button data-view="collection" onclick="showView('collection')">📖<br>도감</button>
+<button data-view="history" onclick="showView('history')">📋<br>기록</button>
+<button data-view="settings" onclick="showView('settings')">⚙️<br>설정</button>
+</nav>
+<section id="drawView">
+<div class="panel"><h2 class="panel-title">✿ 등급별 확률 <span class="pill" id="rewardCount">보상 0종</span></h2><div id="probabilities"></div></div>
+<div class="panel"><h2 class="panel-title">♡ 픽업 라인업</h2><div class="collection-grid" id="featured"></div></div>
+</section>
+<section id="collectionView" class="hidden">
+<div class="panel"><h2 class="panel-title">📖 나의 보상 도감 <span class="pill" id="collectionCount"></span></h2><div class="collection-grid" id="collection"></div></div>
+</section>
+<section id="historyView" class="hidden">
+<div class="panel"><h2 class="panel-title">📋 뽑기 기록 <button class="mini-btn" onclick="clearHistory()">기록 비우기</button></h2><div class="history-list" id="history"></div></div>
+</section>
+<section id="settingsView" class="hidden">
+<div class="panel">
+<h2 class="panel-title">⚙️ 보상 설정 <span class="pill">직접 추가 가능</span></h2>
+<form class="settings-form" id="rewardForm">
+<input type="hidden" id="editId">
+<label class="field">보상 이름<input id="name" required maxlength="40" placeholder="예: 말랑 고구마 인형"></label>
+<div class="form-row">
+<label class="field">등급<select id="rarity"><option>SSR</option><option>SR</option><option selected>R</option><option>N</option></select></label>
+<label class="field">가중치<input id="weight" type="number" min="0.01" step="0.01" value="10" required></label>
+</div>
+<div class="form-row">
+<label class="field">이모지 (이미지 없을 때)<input id="emoji" maxlength="8" value="🍠"></label>
+<label class="field">보상 이미지<input id="imageFile" type="file" accept="image/*"></label>
+</div>
+<div id="imageStatus" style="font-size:10px;color:#b68b92">이미지를 선택하면 보상 카드에 표시돼요.</div>
+<button class="add-btn" type="submit" id="saveReward">＋ 보상 추가하기</button>
+<button class="mini-btn hidden" type="button" id="cancelEdit" onclick="cancelEdit()">수정 취소</button>
+</form>
+</div>
+<div class="panel"><h2 class="panel-title">🎁 등록된 보상 <span class="pill" id="manageCount"></span></h2><div class="manage-list" id="manageList"></div></div>
+<div class="panel"><h2 class="panel-title">🧹 데이터 관리</h2><p style="font-size:11px;color:#b68b92;line-height:1.6">보상과 뽑기 기록은 이 브라우저에 저장돼요. 같은 브라우저에서는 다시 접속해도 유지됩니다.</p><button class="mini-btn" onclick="resetAll()">보상과 기록 전체 초기화</button></div>
+</section>
+</aside>
+</main>
+<div class="lace" style="margin:18px 10px 0"></div><div class="bottom-deco"><span>🌼</span><span>🍠</span><span>🎃</span><span>🌼</span></div>
+<div class="foot">MADE WITH ♡ · GOGUMA & PUMPKIN CAPSULE</div>
+</div><div class="toast" id="toast"></div>
+<script>
+const KEY='gogumaPumpkinGacha_v1';
+const DEFAULTS=[
+{id:'p1',name:'반짝 고구마',rarity:'SSR',weight:2,emoji:'🍠',image:''},
+{id:'p2',name:'호박 푸딩',rarity:'SR',weight:8,emoji:'🎃',image:''},
+{id:'p3',name:'고구마 친구들',rarity:'R',weight:17,emoji:'🍠',image:''},
+{id:'p4',name:'말랑 호박',rarity:'R',weight:17,emoji:'🎃',image:''},
+{id:'p5',name:'작은 고구마 조각',rarity:'N',weight:28,emoji:'🍠',image:''},
+{id:'p6',name:'미니 호박',rarity:'N',weight:28,emoji:'🎃',image:''}
+];
+let data=load(),busy=false,pendingImage='';
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.rewards))return x}catch(e){}return{rewards:DEFAULTS.map(x=>({...x})),history:[],counts:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast('저장 공간이 부족해요. 이미지 크기를 줄여주세요.');}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function visual(r){return r.image?`<img src="${r.image}" alt="">`:esc(r.emoji||'🎁')}
+function showView(v){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));['draw','collection','history','settings'].forEach(x=>document.getElementById(x+'View').classList.toggle('hidden',x!==v));if(v==='collection')renderCollection();if(v==='history')renderHistory();if(v==='settings')renderManage()}
+function weighted(){const total=data.rewards.reduce((s,r)=>s+Math.max(0,Number(r.weight)||0),0);if(!total) return null;let n=Math.random()*total;for(const r of data.rewards){n-=Math.max(0,Number(r.weight)||0);if(n<0)return r}return data.rewards[data.rewards.length-1]}
+function draw(n){if(busy)return;if(!data.rewards.length){toast('먼저 설정에서 보상을 추가해주세요!');showView('settings');return}if(data.rewards.every(r=>Number(r.weight)<=0)){toast('가중치가 0보다 큰 보상이 필요해요.');return}
+busy=true;setButtons(true);const art=document.getElementById('machineArt');art.classList.add('shake');setTimeout(()=>{art.classList.remove('shake');const won=[];for(let i=0;i<n;i++){const r=weighted();if(!r)break;const item={...r,time:new Date().toISOString()};won.push(item);data.history.unshift(item);data.counts[r.id]=(data.counts[r.id]||0)+1}save();renderAll();showResults(won);busy=false;setButtons(false)},n===1?1000:1450)}
+function setButtons(disabled){document.getElementById('oneBtn').disabled=disabled;document.getElementById('tenBtn').disabled=disabled}
+function showResults(won){const el=document.getElementById('result');el.classList.add('show');if(won.length===1){const r=won[0];el.innerHTML=`<div class="prize-visual">${visual(r)}</div><h3>${esc(r.name)}</h3><span class="grade ${r.rarity}">${r.rarity}</span><div style="font-size:11px;color:#bd8993;margin-top:7px">축하해요! 캡슐을 획득했어요 ♡</div>`}else{el.innerHTML=`<b style="color:#ad6879">10회 연속 뽑기 결과 ♡</b><div class="collection-grid" style="margin-top:10px">${won.map(r=>`<div class="prize"><div class="prize-visual">${visual(r)}</div><div class="prize-info"><b>${esc(r.name)}</b><small>${r.rarity}</small></div></div>`).join('')}</div>`}el.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function renderProb(){const total=data.rewards.reduce((s,r)=>s+Math.max(0,Number(r.weight)||0),0);document.getElementById('rewardCount').textContent='보상 '+data.rewards.length+'종';const grades=['SSR','SR','R','N'];document.getElementById('probabilities').innerHTML=grades.map(g=>{const w=data.rewards.filter(r=>r.rarity===g).reduce((s,r)=>s+Math.max(0,Number(r.weight)||0),0);const pct=total?w/total*100:0;return `<div class="prob-row"><span class="grade ${g}">${g}</span><span style="color:#bd8993">가중치 ${w.toFixed(2).replace(/\.00$/,'')}</span><b style="text-align:right">${pct.toFixed(2)}%</b></div>`}).join('')}
+function cards(){return data.rewards.map(r=>`<div class="prize"><div class="prize-visual">${visual(r)}</div><div class="prize-info"><b>${esc(r.name)}</b><small>${r.rarity} · 획득 ${data.counts[r.id]||0}개</small></div></div>`).join('')||'<div class="empty">아직 등록된 보상이 없어요.</div>'}
+function renderCollection(){document.getElementById('collection').innerHTML=cards();document.getElementById('collectionCount').textContent=data.rewards.length+'종'}
+function renderHistory(){document.getElementById('history').innerHTML=data.history.length?data.history.slice(0,100).map((r,i)=>`<div class="history-item"><div class="prize-visual">${visual(r)}</div><div style="flex:1"><b>${esc(r.name)}</b><small>${r.rarity} · ${new Date(r.time).toLocaleString('ko-KR')}</small></div><span>#${data.history.length-i}</span></div>`).join(''):'<div class="empty">아직 뽑기 기록이 없어요.</div>'}
+function renderManage(){document.getElementById('manageCount').textContent=data.rewards.length+'종';document.getElementById('manageList').innerHTML=data.rewards.map(r=>`<div class="manage-item"><div class="prize-visual">${visual(r)}</div><div class="info"><b>${esc(r.name)}</b><small>${r.rarity} · 가중치 ${r.weight}</small></div><button class="mini-btn" onclick="editReward('${r.id}')">수정</button><button class="mini-btn" onclick="deleteReward('${r.id}')">삭제</button></div>`).join('')||'<div class="empty">보상을 추가해 주세요.</div>'}
+function renderAll(){renderProb();document.getElementById('featured').innerHTML=cards()}
+document.getElementById('imageFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f){pendingImage='';return}if(f.size>1200000){e.target.value='';toast('이미지는 1.2MB 이하로 선택해주세요.');return}const reader=new FileReader();reader.onload=()=>{pendingImage=reader.result;document.getElementById('imageStatus').textContent='이미지 선택 완료 ♡'};reader.readAsDataURL(f)});
+document.getElementById('rewardForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('editId').value;const item={id:id||'r'+Date.now(),name:document.getElementById('name').value.trim(),rarity:document.getElementById('rarity').value,weight:Number(document.getElementById('weight').value),emoji:document.getElementById('emoji').value.trim()||'🎁',image:pendingImage||(id?(data.rewards.find(r=>r.id===id)?.image||''):'')};if(!item.name||item.weight<=0){toast('이름과 0보다 큰 가중치를 입력해주세요.');return}if(id){const i=data.rewards.findIndex(r=>r.id===id);if(i>=0)data.rewards[i]=item;toast('보상을 수정했어요!')}else{data.rewards.push(item);toast('새 보상을 추가했어요!')}save();cancelEdit();renderAll();renderManage()});
+function editReward(id){const r=data.rewards.find(x=>x.id===id);if(!r)return;document.getElementById('editId').value=id;document.getElementById('name').value=r.name;document.getElementById('rarity').value=r.rarity;document.getElementById('weight').value=r.weight;document.getElementById('emoji').value=r.emoji;pendingImage=r.image||'';document.getElementById('imageStatus').textContent=r.image?'기존 이미지 유지 중':'이미지를 선택하면 보상 카드에 표시돼요.';document.getElementById('saveReward').textContent='수정 저장하기';document.getElementById('cancelEdit').classList.remove('hidden');document.getElementById('name').focus()}
+function cancelEdit(){document.getElementById('rewardForm').reset();document.getElementById('editId').value='';document.getElementById('emoji').value='🍠';document.getElementById('weight').value=10;document.getElementById('imageFile').value='';document.getElementById('imageStatus').textContent='이미지를 선택하면 보상 카드에 표시돼요.';document.getElementById('saveReward').textContent='＋ 보상 추가하기';document.getElementById('cancelEdit').classList.add('hidden');pendingImage=''}
+function deleteReward(id){const r=data.rewards.find(x=>x.id===id);if(!r||!confirm(`"${r.name}" 보상을 삭제할까요?`))return;data.rewards=data.rewards.filter(x=>x.id!==id);delete data.counts[id];save();renderAll();renderManage();toast('보상을 삭제했어요.')}
+function clearHistory(){if(!confirm('뽑기 기록과 획득 개수를 비울까요?'))return;data.history=[];data.counts={};save();renderHistory();renderAll();toast('기록을 비웠어요.')}
+function resetAll(){if(!confirm('보상, 기록, 획득 내역을 모두 초기화할까요?'))return;data={rewards:DEFAULTS.map(x=>({...x})),history:[],counts:{}};save();cancelEdit();renderAll();renderManage();toast('처음 상태로 초기화했어요.')}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
+renderAll();renderManage();
+</script></body></html>
