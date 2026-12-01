@@ -107,6 +107,40 @@ h1{text-align:center;margin:4px 0 5px;color:#a85c70;font-size:clamp(23px,4vw,34p
   75%{transform:translateX(-9px) rotate(1.1deg)}
 }
 
+
+/* Final fit correction: keep the complete artwork inside its own card */
+.machine-card{overflow:hidden !important;box-sizing:border-box;align-items:stretch}
+.machine-stage{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+.machine-stage .machine-art{
+  display:block;
+  flex:0 1 auto;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  max-height:none;
+  margin:0 auto;
+  object-fit:contain;
+  object-position:center center;
+  transform:none;
+}
+.machine-stage .machine-art.shake{animation:shake-contained .17s ease-in-out 7}
+@keyframes shake-contained{
+  0%,100%{transform:rotate(0)}
+  25%{transform:rotate(-1deg)}
+  75%{transform:rotate(1deg)}
+}
+
 </style>
 </head>
 <body><div class="page">
