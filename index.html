@@ -141,6 +141,68 @@ h1{text-align:center;margin:4px 0 5px;color:#a85c70;font-size:clamp(23px,4vw,34p
   75%{transform:rotate(1deg)}
 }
 
+
+/* Viewport correction: prevent the page and two-column layout from overflowing */
+.page{
+  width:100%;
+  max-width:1120px;
+  box-sizing:border-box;
+  margin-left:auto;
+  margin-right:auto;
+}
+.layout{
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+}
+.machine-card,.side-card{min-width:0;max-width:100%;box-sizing:border-box}
+.machine-stage{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+.machine-stage .machine-art{
+  display:block;
+  width:100%;
+  max-width:600px;
+  height:auto;
+  margin:0 auto;
+  object-fit:contain;
+  object-position:center;
+  transform:none !important;
+}
+@media(max-width:1200px){
+  .page{width:100%;max-width:900px;padding-left:14px;padding-right:14px}
+  .layout{grid-template-columns:minmax(0,1fr);width:100%}
+  .machine-card,.side-card{width:100%;min-width:0}
+  .machine-stage .machine-art{width:100%;max-width:600px}
+}
+@media(max-width:430px){
+  .page{padding-left:10px;padding-right:10px}
+  .machine-stage .machine-art{width:100%;max-width:100%}
+}
+/* Keep the shake animation inside the card without shifting the artwork */
+.machine-stage .machine-art.shake{animation:shake-in-place .17s ease-in-out 7 !important}
+@keyframes shake-in-place{
+  0%,100%{transform:translateX(0) rotate(0)}
+  25%{transform:translateX(-3px) rotate(-1deg)}
+  75%{transform:translateX(3px) rotate(1deg)}
+}
+
+
+/* Clean isolated machine artwork: full silhouette, centered, never shifted or clipped */
+.machine-card{overflow:hidden !important;box-sizing:border-box}
+.machine-stage{width:100%;max-width:100%;min-width:0;display:flex;justify-content:center;align-items:center;overflow:hidden;box-sizing:border-box;padding:0;margin:0}
+.machine-stage .machine-art{display:block;width:100%;max-width:600px;height:auto;max-height:none;object-fit:contain;object-position:center;margin:0 auto;transform:none !important}
+.machine-stage .machine-art.shake{animation:machine-shake-center .17s ease-in-out 7 !important}
+@keyframes machine-shake-center{0%,100%{transform:translateX(0) rotate(0)!important}25%{transform:translateX(-2px) rotate(-.6deg)!important}75%{transform:translateX(2px) rotate(.6deg)!important}}
+
 </style>
 </head>
 <body><div class="page">
