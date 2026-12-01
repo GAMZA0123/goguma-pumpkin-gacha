@@ -88,6 +88,25 @@ h1{text-align:center;margin:4px 0 5px;color:#a85c70;font-size:clamp(23px,4vw,34p
   .machine-stage .machine-art{width:100%;max-width:100%}
 }
 
+
+/* User adjustment: move only the machine artwork slightly left */
+.machine-stage .machine-art{transform:translateX(-24px)}
+.machine-stage .machine-art.shake{animation:shake-left .17s ease-in-out 7}
+@keyframes shake-left{
+  0%,100%{transform:translateX(-24px) rotate(0)}
+  25%{transform:translateX(calc(-24px - 3px)) rotate(-1.1deg)}
+  75%{transform:translateX(calc(-24px + 3px)) rotate(1.1deg)}
+}
+@media(max-width:800px){
+  .machine-stage .machine-art{transform:translateX(-12px)}
+  .machine-stage .machine-art.shake{animation:shake-left-mobile .17s ease-in-out 7}
+}
+@keyframes shake-left-mobile{
+  0%,100%{transform:translateX(-12px) rotate(0)}
+  25%{transform:translateX(-15px) rotate(-1.1deg)}
+  75%{transform:translateX(-9px) rotate(1.1deg)}
+}
+
 </style>
 </head>
 <body><div class="page">
