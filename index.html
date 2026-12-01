@@ -51,6 +51,28 @@ h1{text-align:center;margin:4px 0 5px;color:#a85c70;font-size:clamp(23px,4vw,34p
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#a85c70;color:#fff;padding:11px 18px;border-radius:99px;box-shadow:0 5px 18px #86515a44;transition:.25s;z-index:9;font-size:13px}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.machine-art{max-width:500px}.menu{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:430px){.page{padding:10px}.top-deco,.bottom-deco{height:60px}.machine-card,.side-card{padding:10px}.menu button{font-size:10px;padding:9px 1px}.brand-sign{font-size:20px}.form-row{grid-template-columns:1fr 1fr}}
+
+/* Center the illustrated machine and show draw results in a modal */
+.machine-card{display:flex;flex-direction:column;align-items:center}
+.machine-stage{width:100%;display:flex;justify-content:center;align-items:center}
+.machine-stage .machine-art{width:min(100%,720px);max-width:720px;height:auto;display:block;margin:0 auto;object-fit:contain}
+.modal-backdrop{position:fixed;inset:0;background:rgba(92,53,65,.42);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex;animation:fadeIn .18s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.result-modal{position:relative;width:min(100%,520px);max-height:min(85vh,760px);overflow:auto;background:linear-gradient(145deg,#fffaf6,#fff0f3);border:4px solid #efc2cc;border-radius:27px;padding:25px 20px 20px;text-align:center;box-shadow:0 12px 0 #dba5b3,0 24px 65px #59313d55}
+.result-modal:before{content:"";position:absolute;inset:8px;border:1.5px dashed #efc3ca;border-radius:19px;pointer-events:none}
+.result-modal>*{position:relative}
+.modal-close{position:absolute;right:14px;top:10px;width:34px;height:34px;border:1.5px solid #edc1c9;border-radius:50%;background:#fff;color:#b47785;font-size:24px;line-height:1;z-index:2}
+.modal-sparkle{color:#d99aaa;letter-spacing:8px;font-size:19px;margin:0 0 5px}
+.result-modal h2{font-size:21px;color:#a85c70;margin:5px 30px 14px}
+#resultContent .prize-visual{width:110px;height:110px;margin:4px auto 10px;border-radius:22px;font-size:62px}
+#resultContent .prize-visual img{width:100%;height:100%;object-fit:contain}
+#resultContent h3{margin:5px 0 10px;color:#a85c70;font-size:19px}
+#resultContent .collection-grid{max-height:48vh;overflow:auto;text-align:left}
+.modal-confirm{margin-top:17px;min-width:160px}
+.cumulative{margin-top:22px}
+.cumulative .collection-grid{max-height:420px;overflow:auto}
+
 </style>
 </head>
 <body><div class="page">
@@ -58,9 +80,9 @@ h1{text-align:center;margin:4px 0 5px;color:#a85c70;font-size:clamp(23px,4vw,34p
 <h1>고구마호박 캡슐머신</h1><p class="subtitle">오늘은 어떤 귀여운 행운이 나올까요? ♡</p>
 <main class="layout">
 <section class="machine-card">
-<img class="machine-art" id="machineArt" src="machine.png" alt="고구마와 호박 캐릭터가 장식된 핑크색 캡슐머신 일러스트">
+<div class="machine-stage"><img class="machine-art" id="machineArt" src="machine.png" alt="고구마와 호박 캐릭터가 장식된 핑크색 캡슐머신 일러스트"></div>
 <div class="machine-actions"><button class="btn" id="oneBtn" onclick="draw(1)">♡ 1회 뽑기 ♡</button><button class="btn secondary" id="tenBtn" onclick="draw(10)">10회 연속 뽑기</button></div>
-<div class="result" id="result"></div>
+
 </section>
 <aside class="side-card">
 <div class="brand-sign">🍠 고구마호박 캡슐머신 🎃<small>GOGUMA & PUMPKIN CAPSULE SHOP</small></div>
@@ -104,9 +126,22 @@ h1{text-align:center;margin:4px 0 5px;color:#a85c70;font-size:clamp(23px,4vw,34p
 </section>
 </aside>
 </main>
+<section class="cumulative panel" id="cumulativePanel">
+  <h2 class="panel-title">🎀 지금까지 뽑은 누적 당첨 내역 <span class="pill" id="cumulativeCount">0개 획득</span></h2>
+  <div class="collection-grid" id="cumulativeList"></div>
+</section>
 <div class="lace" style="margin:18px 10px 0"></div><div class="bottom-deco"><span>🌼</span><span>🍠</span><span>🎃</span><span>🌼</span></div>
 <div class="foot">MADE WITH ♡ · GOGUMA & PUMPKIN CAPSULE</div>
-</div><div class="toast" id="toast"></div>
+</div><div class="modal-backdrop" id="resultModal" aria-hidden="true" onclick="if(event.target===this)closeResults()">
+  <section class="result-modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <button class="modal-close" aria-label="닫기" onclick="closeResults()">×</button>
+    <div class="modal-sparkle">✧ ♡ ✧</div>
+    <h2 id="resultTitle">캡슐이 나왔어요!</h2>
+    <div id="resultContent"></div>
+    <button class="btn modal-confirm" onclick="closeResults()">확인했어요 ♡</button>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
 <script>
 const KEY='gogumaPumpkinGacha_v1';
 const DEFAULTS=[
@@ -127,13 +162,33 @@ function weighted(){const total=data.rewards.reduce((s,r)=>s+Math.max(0,Number(r
 function draw(n){if(busy)return;if(!data.rewards.length){toast('먼저 설정에서 보상을 추가해주세요!');showView('settings');return}if(data.rewards.every(r=>Number(r.weight)<=0)){toast('가중치가 0보다 큰 보상이 필요해요.');return}
 busy=true;setButtons(true);const art=document.getElementById('machineArt');art.classList.add('shake');setTimeout(()=>{art.classList.remove('shake');const won=[];for(let i=0;i<n;i++){const r=weighted();if(!r)break;const item={...r,time:new Date().toISOString()};won.push(item);data.history.unshift(item);data.counts[r.id]=(data.counts[r.id]||0)+1}save();renderAll();showResults(won);busy=false;setButtons(false)},n===1?1000:1450)}
 function setButtons(disabled){document.getElementById('oneBtn').disabled=disabled;document.getElementById('tenBtn').disabled=disabled}
-function showResults(won){const el=document.getElementById('result');el.classList.add('show');if(won.length===1){const r=won[0];el.innerHTML=`<div class="prize-visual">${visual(r)}</div><h3>${esc(r.name)}</h3><span class="grade ${r.rarity}">${r.rarity}</span><div style="font-size:11px;color:#bd8993;margin-top:7px">축하해요! 캡슐을 획득했어요 ♡</div>`}else{el.innerHTML=`<b style="color:#ad6879">10회 연속 뽑기 결과 ♡</b><div class="collection-grid" style="margin-top:10px">${won.map(r=>`<div class="prize"><div class="prize-visual">${visual(r)}</div><div class="prize-info"><b>${esc(r.name)}</b><small>${r.rarity}</small></div></div>`).join('')}</div>`}el.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function showResults(won){
+ const modal=document.getElementById('resultModal');
+ const content=document.getElementById('resultContent');
+ if(won.length===1){
+  const r=won[0];
+  content.innerHTML=`<div class="prize-visual">${visual(r)}</div><h3>${esc(r.name)}</h3><span class="grade ${r.rarity}">${r.rarity}</span><div style="font-size:12px;color:#bd8993;margin-top:9px">축하해요! 캡슐을 획득했어요 ♡</div>`;
+  document.getElementById('resultTitle').textContent='두근두근… 당첨!';
+ }else{
+  content.innerHTML=`<div style="font-size:12px;color:#bd8993;margin-bottom:10px">총 10개의 캡슐을 열었어요 ♡</div><div class="collection-grid">${won.map(r=>`<div class="prize"><div class="prize-visual">${visual(r)}</div><div class="prize-info"><b>${esc(r.name)}</b><small>${r.rarity}</small></div></div>`).join('')}</div>`;
+  document.getElementById('resultTitle').textContent='10회 연속 뽑기 결과!';
+ }
+ modal.classList.add('show');modal.setAttribute('aria-hidden','false');
+}
+function closeResults(){const modal=document.getElementById('resultModal');modal.classList.remove('show');modal.setAttribute('aria-hidden','true')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeResults()});
 function renderProb(){const total=data.rewards.reduce((s,r)=>s+Math.max(0,Number(r.weight)||0),0);document.getElementById('rewardCount').textContent='보상 '+data.rewards.length+'종';const grades=['SSR','SR','R','N'];document.getElementById('probabilities').innerHTML=grades.map(g=>{const w=data.rewards.filter(r=>r.rarity===g).reduce((s,r)=>s+Math.max(0,Number(r.weight)||0),0);const pct=total?w/total*100:0;return `<div class="prob-row"><span class="grade ${g}">${g}</span><span style="color:#bd8993">가중치 ${w.toFixed(2).replace(/\.00$/,'')}</span><b style="text-align:right">${pct.toFixed(2)}%</b></div>`}).join('')}
 function cards(){return data.rewards.map(r=>`<div class="prize"><div class="prize-visual">${visual(r)}</div><div class="prize-info"><b>${esc(r.name)}</b><small>${r.rarity} · 획득 ${data.counts[r.id]||0}개</small></div></div>`).join('')||'<div class="empty">아직 등록된 보상이 없어요.</div>'}
 function renderCollection(){document.getElementById('collection').innerHTML=cards();document.getElementById('collectionCount').textContent=data.rewards.length+'종'}
 function renderHistory(){document.getElementById('history').innerHTML=data.history.length?data.history.slice(0,100).map((r,i)=>`<div class="history-item"><div class="prize-visual">${visual(r)}</div><div style="flex:1"><b>${esc(r.name)}</b><small>${r.rarity} · ${new Date(r.time).toLocaleString('ko-KR')}</small></div><span>#${data.history.length-i}</span></div>`).join(''):'<div class="empty">아직 뽑기 기록이 없어요.</div>'}
 function renderManage(){document.getElementById('manageCount').textContent=data.rewards.length+'종';document.getElementById('manageList').innerHTML=data.rewards.map(r=>`<div class="manage-item"><div class="prize-visual">${visual(r)}</div><div class="info"><b>${esc(r.name)}</b><small>${r.rarity} · 가중치 ${r.weight}</small></div><button class="mini-btn" onclick="editReward('${r.id}')">수정</button><button class="mini-btn" onclick="deleteReward('${r.id}')">삭제</button></div>`).join('')||'<div class="empty">보상을 추가해 주세요.</div>'}
-function renderAll(){renderProb();document.getElementById('featured').innerHTML=cards()}
+function renderCumulative(){
+ const list=document.getElementById('cumulativeList');
+ document.getElementById('cumulativeCount').textContent=data.history.length+'개 획득';
+ if(!data.history.length){list.innerHTML='<div class="empty" style="grid-column:1/-1">아직 당첨된 보상이 없어요. 첫 캡슐을 뽑아보세요! ♡</div>';return}
+ list.innerHTML=data.history.map((r,i)=>`<div class="prize"><div class="prize-visual">${visual(r)}</div><div class="prize-info"><b>${esc(r.name)}</b><small>${r.rarity} · ${new Date(r.time).toLocaleString('ko-KR')}</small></div><span class="pill">#${data.history.length-i}</span></div>`).join('');
+}
+function renderAll(){renderProb();document.getElementById('featured').innerHTML=cards();renderCumulative()}
 document.getElementById('imageFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f){pendingImage='';return}if(f.size>1200000){e.target.value='';toast('이미지는 1.2MB 이하로 선택해주세요.');return}const reader=new FileReader();reader.onload=()=>{pendingImage=reader.result;document.getElementById('imageStatus').textContent='이미지 선택 완료 ♡'};reader.readAsDataURL(f)});
 document.getElementById('rewardForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('editId').value;const item={id:id||'r'+Date.now(),name:document.getElementById('name').value.trim(),rarity:document.getElementById('rarity').value,weight:Number(document.getElementById('weight').value),emoji:document.getElementById('emoji').value.trim()||'🎁',image:pendingImage||(id?(data.rewards.find(r=>r.id===id)?.image||''):'')};if(!item.name||item.weight<=0){toast('이름과 0보다 큰 가중치를 입력해주세요.');return}if(id){const i=data.rewards.findIndex(r=>r.id===id);if(i>=0)data.rewards[i]=item;toast('보상을 수정했어요!')}else{data.rewards.push(item);toast('새 보상을 추가했어요!')}save();cancelEdit();renderAll();renderManage()});
 function editReward(id){const r=data.rewards.find(x=>x.id===id);if(!r)return;document.getElementById('editId').value=id;document.getElementById('name').value=r.name;document.getElementById('rarity').value=r.rarity;document.getElementById('weight').value=r.weight;document.getElementById('emoji').value=r.emoji;pendingImage=r.image||'';document.getElementById('imageStatus').textContent=r.image?'기존 이미지 유지 중':'이미지를 선택하면 보상 카드에 표시돼요.';document.getElementById('saveReward').textContent='수정 저장하기';document.getElementById('cancelEdit').classList.remove('hidden');document.getElementById('name').focus()}
