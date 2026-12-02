@@ -203,6 +203,55 @@ h1{text-align:center;margin:4px 0 5px;color:#a85c70;font-size:clamp(23px,4vw,34p
 .machine-stage .machine-art.shake{animation:machine-shake-center .17s ease-in-out 7 !important}
 @keyframes machine-shake-center{0%,100%{transform:translateX(0) rotate(0)!important}25%{transform:translateX(-2px) rotate(-.6deg)!important}75%{transform:translateX(2px) rotate(.6deg)!important}}
 
+
+/* Restored pastel gingham backdrop and lace framing BEHIND the transparent machine */
+.machine-stage{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-radius:14px;
+  padding:34px 8px 38px;
+  background-color:#fff0f2;
+  background-image:
+    linear-gradient(90deg, rgba(255,255,255,.34) 50%, transparent 50%),
+    linear-gradient(rgba(255,255,255,.34) 50%, transparent 50%),
+    linear-gradient(90deg, rgba(239,174,190,.18) 1px, transparent 1px),
+    linear-gradient(rgba(239,174,190,.18) 1px, transparent 1px);
+  background-size:32px 32px,32px 32px,32px 32px,32px 32px;
+  background-position:0 0,0 0,0 0,0 0;
+}
+.machine-stage::before,
+.machine-stage::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  height:32px;
+  z-index:2;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 17px 13px at 17px 0px, #fffaf5 97%, #edc1ca 100%) 0 0/34px 25px repeat-x,
+    linear-gradient(to bottom,#fffaf5 0 12px,transparent 12px);
+  filter:drop-shadow(0 2px 0 rgba(219,153,169,.5));
+}
+.machine-stage::before{top:0;transform:rotate(180deg)}
+.machine-stage::after{bottom:0}
+.machine-stage .machine-art{
+  position:relative;
+  z-index:1;
+  display:block;
+  width:100%;
+  max-width:600px;
+  height:auto;
+  margin:0 auto;
+  object-fit:contain;
+  object-position:center;
+  transform:none !important;
+}
+@media(max-width:800px){
+  .machine-stage{padding:30px 6px 34px}
+}
+
 </style>
 </head>
 <body><div class="page">
