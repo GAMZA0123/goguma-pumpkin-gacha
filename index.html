@@ -252,6 +252,36 @@ h1{text-align:center;margin:4px 0 5px;color:#a85c70;font-size:clamp(23px,4vw,34p
   .machine-stage{padding:30px 6px 34px}
 }
 
+
+/* Capsule movement inside the glass globe, only while a draw is running */
+.machine-visual{position:relative;width:100%;max-width:600px;margin:0 auto;line-height:0}
+.machine-visual .machine-art{width:100%;max-width:100%;height:auto;display:block}
+.capsule-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.moving-capsule{
+  position:absolute;display:block;width:clamp(15px,3.5vw,25px);height:clamp(12px,2.8vw,20px);
+  border:1.5px solid rgba(255,255,255,.95);border-radius:50%;
+  background:linear-gradient(135deg,#fff9fa 0 18%,#ffd0dc 20% 52%,#f5a9bf 54% 100%);
+  box-shadow:0 2px 4px rgba(160,92,111,.22),inset 0 1px 2px rgba(255,255,255,.9);
+  opacity:0;transform:translate(0,0) rotate(0);
+}
+.moving-capsule:after{content:"";position:absolute;left:48%;top:1px;bottom:1px;width:1px;background:rgba(255,255,255,.9)}
+.machine-stage.is-spinning .moving-capsule{opacity:1}
+.machine-stage.is-spinning .c1{left:24%;top:35%;animation:cap-bounce-1 .48s ease-in-out infinite alternate}
+.machine-stage.is-spinning .c2{left:42%;top:29%;background:linear-gradient(135deg,#fff9dc 0 18%,#ffe39b 20% 52%,#f6c66c 54%);animation:cap-bounce-2 .55s ease-in-out infinite alternate}
+.machine-stage.is-spinning .c3{left:61%;top:36%;animation:cap-bounce-3 .43s ease-in-out infinite alternate}
+.machine-stage.is-spinning .c4{left:72%;top:46%;background:linear-gradient(135deg,#fff9dc 0 18%,#ffe39b 20% 52%,#f6c66c 54%);animation:cap-bounce-4 .6s ease-in-out infinite alternate}
+.machine-stage.is-spinning .c5{left:33%;top:51%;animation:cap-bounce-2 .5s ease-in-out infinite alternate-reverse}
+.machine-stage.is-spinning .c6{left:53%;top:55%;background:linear-gradient(135deg,#fff9dc 0 18%,#ffe39b 20% 52%,#f6c66c 54%);animation:cap-bounce-1 .52s ease-in-out infinite alternate-reverse}
+.machine-stage.is-spinning .c7{left:17%;top:45%;animation:cap-bounce-3 .58s ease-in-out infinite alternate-reverse}
+.machine-stage.is-spinning .c8{left:78%;top:32%;background:linear-gradient(135deg,#fff9dc 0 18%,#ffe39b 20% 52%,#f6c66c 54%);animation:cap-bounce-4 .46s ease-in-out infinite alternate-reverse}
+@keyframes cap-bounce-1{from{transform:translate(-5px,-7px) rotate(-24deg)}to{transform:translate(13px,13px) rotate(28deg)}}
+@keyframes cap-bounce-2{from{transform:translate(8px,12px) rotate(22deg)}to{transform:translate(-10px,-12px) rotate(-32deg)}}
+@keyframes cap-bounce-3{from{transform:translate(7px,-11px) rotate(38deg)}to{transform:translate(-12px,10px) rotate(-18deg)}}
+@keyframes cap-bounce-4{from{transform:translate(-9px,9px) rotate(-30deg)}to{transform:translate(10px,-10px) rotate(35deg)}}
+.cumulative-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.cumulative-actions .mini-btn{background:#fff1f3;border:1px solid #e8b9c4;color:#a96d7b}
+@media(prefers-reduced-motion:reduce){.machine-stage.is-spinning .moving-capsule{animation:none!important}}
+
 </style>
 </head>
 <body><div class="page">
@@ -259,7 +289,7 @@ h1{text-align:center;margin:4px 0 5px;color:#a85c70;font-size:clamp(23px,4vw,34p
 <h1>고구마호박 캡슐머신</h1><p class="subtitle">오늘은 어떤 귀여운 행운이 나올까요? ♡</p>
 <main class="layout">
 <section class="machine-card">
-<div class="machine-stage"><img class="machine-art" id="machineArt" src="machine.png" alt="고구마와 호박 캐릭터가 장식된 핑크색 캡슐머신 일러스트"></div>
+<div class="machine-stage"><div class="machine-visual"><img class="machine-art" id="machineArt" src="machine.png" alt="고구마와 호박 캐릭터가 장식된 핑크색 캡슐머신 일러스트"><div class="capsule-layer" aria-hidden="true"><span class="moving-capsule c1"></span><span class="moving-capsule c2"></span><span class="moving-capsule c3"></span><span class="moving-capsule c4"></span><span class="moving-capsule c5"></span><span class="moving-capsule c6"></span><span class="moving-capsule c7"></span><span class="moving-capsule c8"></span></div></div></div>
 <div class="machine-actions"><button class="btn" id="oneBtn" onclick="draw(1)">♡ 1회 뽑기 ♡</button><button class="btn secondary" id="tenBtn" onclick="draw(10)">10회 연속 뽑기</button></div>
 
 </section>
@@ -308,6 +338,7 @@ h1{text-align:center;margin:4px 0 5px;color:#a85c70;font-size:clamp(23px,4vw,34p
 <section class="cumulative panel" id="cumulativePanel">
   <h2 class="panel-title">🎀 지금까지 뽑은 누적 당첨 내역 <span class="pill" id="cumulativeCount">0개 획득</span></h2>
   <div class="collection-grid" id="cumulativeList"></div>
+  <div class="cumulative-actions"><button class="mini-btn" type="button" onclick="clearCumulativeHistory()">누적 히스토리 초기화</button></div>
 </section>
 <div class="lace" style="margin:18px 10px 0"></div><div class="bottom-deco"><span>🌼</span><span>🍠</span><span>🎃</span><span>🌼</span></div>
 <div class="foot">MADE WITH ♡ · GOGUMA & PUMPKIN CAPSULE</div>
@@ -339,7 +370,7 @@ function visual(r){return r.image?`<img src="${r.image}" alt="">`:esc(r.emoji||'
 function showView(v){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));['draw','collection','history','settings'].forEach(x=>document.getElementById(x+'View').classList.toggle('hidden',x!==v));if(v==='collection')renderCollection();if(v==='history')renderHistory();if(v==='settings')renderManage()}
 function weighted(){const total=data.rewards.reduce((s,r)=>s+Math.max(0,Number(r.weight)||0),0);if(!total) return null;let n=Math.random()*total;for(const r of data.rewards){n-=Math.max(0,Number(r.weight)||0);if(n<0)return r}return data.rewards[data.rewards.length-1]}
 function draw(n){if(busy)return;if(!data.rewards.length){toast('먼저 설정에서 보상을 추가해주세요!');showView('settings');return}if(data.rewards.every(r=>Number(r.weight)<=0)){toast('가중치가 0보다 큰 보상이 필요해요.');return}
-busy=true;setButtons(true);const art=document.getElementById('machineArt');art.classList.add('shake');setTimeout(()=>{art.classList.remove('shake');const won=[];for(let i=0;i<n;i++){const r=weighted();if(!r)break;const item={...r,time:new Date().toISOString()};won.push(item);data.history.unshift(item);data.counts[r.id]=(data.counts[r.id]||0)+1}save();renderAll();showResults(won);busy=false;setButtons(false)},n===1?1000:1450)}
+busy=true;setButtons(true);const art=document.getElementById('machineArt');const stage=document.querySelector('.machine-stage');stage.classList.add('is-spinning');art.classList.add('shake');setTimeout(()=>{stage.classList.remove('is-spinning');art.classList.remove('shake');const won=[];for(let i=0;i<n;i++){const r=weighted();if(!r)break;const item={...r,time:new Date().toISOString()};won.push(item);data.history.unshift(item);data.counts[r.id]=(data.counts[r.id]||0)+1}save();renderAll();showResults(won);busy=false;setButtons(false)},n===1?1000:1450)}
 function setButtons(disabled){document.getElementById('oneBtn').disabled=disabled;document.getElementById('tenBtn').disabled=disabled}
 function showResults(won){
  const modal=document.getElementById('resultModal');
@@ -373,6 +404,7 @@ document.getElementById('rewardForm').addEventListener('submit',e=>{e.preventDef
 function editReward(id){const r=data.rewards.find(x=>x.id===id);if(!r)return;document.getElementById('editId').value=id;document.getElementById('name').value=r.name;document.getElementById('rarity').value=r.rarity;document.getElementById('weight').value=r.weight;document.getElementById('emoji').value=r.emoji;pendingImage=r.image||'';document.getElementById('imageStatus').textContent=r.image?'기존 이미지 유지 중':'이미지를 선택하면 보상 카드에 표시돼요.';document.getElementById('saveReward').textContent='수정 저장하기';document.getElementById('cancelEdit').classList.remove('hidden');document.getElementById('name').focus()}
 function cancelEdit(){document.getElementById('rewardForm').reset();document.getElementById('editId').value='';document.getElementById('emoji').value='🍠';document.getElementById('weight').value=10;document.getElementById('imageFile').value='';document.getElementById('imageStatus').textContent='이미지를 선택하면 보상 카드에 표시돼요.';document.getElementById('saveReward').textContent='＋ 보상 추가하기';document.getElementById('cancelEdit').classList.add('hidden');pendingImage=''}
 function deleteReward(id){const r=data.rewards.find(x=>x.id===id);if(!r||!confirm(`"${r.name}" 보상을 삭제할까요?`))return;data.rewards=data.rewards.filter(x=>x.id!==id);delete data.counts[id];save();renderAll();renderManage();toast('보상을 삭제했어요.')}
+function clearCumulativeHistory(){if(!data.history.length){toast('초기화할 누적 내역이 없어요.');return}if(!confirm('누적 당첨 히스토리를 초기화할까요? 도감의 획득 개수는 유지됩니다.'))return;data.history=[];save();renderHistory();renderAll();toast('누적 히스토리를 초기화했어요.')}
 function clearHistory(){if(!confirm('뽑기 기록과 획득 개수를 비울까요?'))return;data.history=[];data.counts={};save();renderHistory();renderAll();toast('기록을 비웠어요.')}
 function resetAll(){if(!confirm('보상, 기록, 획득 내역을 모두 초기화할까요?'))return;data={rewards:DEFAULTS.map(x=>({...x})),history:[],counts:{}};save();cancelEdit();renderAll();renderManage();toast('처음 상태로 초기화했어요.')}
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
